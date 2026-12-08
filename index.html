@@ -94,7 +94,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:60px}
   </section>
 
   <section class="como">
-    <div><b>Uma hora por dia</b>Rende mais que sete no domingo. Escolha um horário fixo e use o timer de foco.</div>
+    <div><b>Uma hora por dia</b>Rende mais que sete no domingo. Escolha um horário fixo e estude em blocos de 25 minutos (o Mapa Python tem um timer de foco).</div>
     <div><b>Pratique fora da plataforma</b>As aulas guiam; o que fixa é construir no seu computador, errar e corrigir.</div>
     <div><b>Trilhas independentes</b>Dá para seguir uma de cada vez ou alternar. Os dados são de cada trilha, no seu navegador.</div>
   </section>
@@ -129,7 +129,7 @@ const TRILHAS = [
     id: "web", url: "planta-web/", cor: "#ffc94d", tag: "Frontend · Full stack",
     nome: "Planta Web", desc: "A web moderna desenhada camada por camada: HTML, CSS, JavaScript, TypeScript, React, Next.js, Postgres, testes e deploy, com simulador de renderização e máquina do tempo.",
     temas: ["React 19", "Next.js", "TypeScript", "Tailwind", "Postgres", "deploy"],
-    total: 0,
+    total: 94, /* atualizado por planta-web/total.json */
     feitas: () => Object.keys((ler("planta-web") || {}).feitas || {}).length,
     log: () => (ler("planta-web") || {}).log || {},
     arte: `<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(140,196,255,.12)"/></pattern></defs>
@@ -156,7 +156,7 @@ function trilhas() {
   const box = document.getElementById("trilhas");
   box.innerHTML = "";
   for (const t of TRILHAS) {
-    const f = t.feitas(), pct = t.total ? Math.min(100, f / t.total * 100) : 0;
+    const f = t.total ? Math.min(t.feitas(), t.total) : t.feitas(), pct = t.total ? Math.min(100, f / t.total * 100) : 0;
     const a = document.createElement("a");
     a.className = "trilha"; a.href = t.url; a.style.setProperty("--c", t.cor);
     a.innerHTML = `<span class="arte">${t.arte}</span><div class="corpo"><span class="tag">${t.tag}</span><h3>${t.nome}</h3><p>${t.desc}</p>
@@ -170,7 +170,7 @@ function trilhas() {
 function atividade() {
   const logs = TRILHAS.map(t => ({ t, log: t.log() }));
   const dia = {}; const porTrilha = {};
-  for (const { t, log } of logs) for (const [k, v] of Object.entries(log)) { const m = +v || 0; if (!m) continue; dia[k] = (dia[k] || 0) + m; porTrilha[t.id] = (porTrilha[t.id] || 0) + m; }
+  for (const { t, log } of logs) for (const [k, v] of Object.entries(log)) { const m = +(v && typeof v === "object" ? v.m : v) || 0; if (!m) continue; /* mapa-python grava {m, n}; planta-web grava número */ dia[k] = (dia[k] || 0) + m; porTrilha[t.id] = (porTrilha[t.id] || 0) + m; }
   const cal = document.getElementById("cal");
   const SEM = Math.max(12, Math.min(40, Math.floor((cal.clientWidth || 700) / 18)));
   const ini = new Date(HOJE); ini.setDate(ini.getDate() - ini.getDay() - (SEM - 1) * 7);
@@ -189,7 +189,7 @@ function atividade() {
   const total = Object.values(dia).reduce((s, x) => s + x, 0);
   const sem = new Date(HOJE); sem.setDate(sem.getDate() - 6);
   let semana = 0; for (const [k, v] of Object.entries(dia)) if (k >= dkey(sem)) semana += v;
-  const fh = m => m < 60 ? `${m} min` : `${(m / 60).toFixed(m % 60 ? 1 : 0).replace(".", ",")} h`;
+  const fh = m => m < 60 ? `${m} min` : `${(m / 60).toFixed(1).replace(/\.0$/, "").replace(".", ",")} h`;
   document.getElementById("nums").innerHTML =
     `<div class="num-c"><b>${seq} ${seq === 1 ? "dia" : "dias"}</b><span>sequência atual</span></div>
      <div class="num-c"><b>${fh(semana)}</b><span>nos últimos 7 dias</span></div>
