@@ -112,7 +112,7 @@ const TRILHAS = [
     id: "python", url: "mapa-python/", cor: "#4fb3ff", tag: "Engenharia de dados",
     nome: "Mapa Python", desc: "Do Python básico ao engenheiro de dados júnior: pandas, SQL, pipelines, lakehouse, ferramentas e nuvem, com Python de verdade rodando no navegador.",
     temas: ["Python", "pandas", "SQL", "pipelines", "lakehouse", "nuvem"],
-    total: 100, /* valor de reserva; o atual vem de mapa-python/total.json */
+    total: 108, /* valor de reserva; o atual vem de mapa-python/total.json */
     totalJson: "mapa-python/total.json",
     feitas: () => Object.keys((ler("mapa-python-aulas") || {}).done || {}).length,
     log: () => (ler("mapa-python-estudo") || {}).log || {},
