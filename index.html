@@ -112,7 +112,8 @@ const TRILHAS = [
     id: "python", url: "mapa-python/", cor: "#4fb3ff", tag: "Engenharia de dados",
     nome: "Mapa Python", desc: "Do Python básico ao engenheiro de dados júnior: pandas, SQL, pipelines, lakehouse, ferramentas e nuvem, com Python de verdade rodando no navegador.",
     temas: ["Python", "pandas", "SQL", "pipelines", "lakehouse", "nuvem"],
-    total: 84,
+    total: 100, /* valor de reserva; o atual vem de mapa-python/total.json */
+    totalJson: "mapa-python/total.json",
     feitas: () => Object.keys((ler("mapa-python-aulas") || {}).done || {}).length,
     log: () => (ler("mapa-python-estudo") || {}).log || {},
     arte: `<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="190" fill="#0d1620"/>
@@ -129,7 +130,8 @@ const TRILHAS = [
     id: "web", url: "planta-web/", cor: "#ffc94d", tag: "Frontend · Full stack",
     nome: "Planta Web", desc: "A web moderna desenhada camada por camada: HTML, CSS, JavaScript, TypeScript, React, Next.js, Postgres, testes e deploy, com simulador de renderização e máquina do tempo.",
     temas: ["React 19", "Next.js", "TypeScript", "Tailwind", "Postgres", "deploy"],
-    total: 94, /* atualizado por planta-web/total.json */
+    total: 113, /* valor de reserva; o atual vem de planta-web/total.json */
+    totalJson: "planta-web/total.json",
     feitas: () => Object.keys((ler("planta-web") || {}).feitas || {}).length,
     log: () => (ler("planta-web") || {}).log || {},
     arte: `<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(140,196,255,.12)"/></pattern></defs>
@@ -143,11 +145,11 @@ const TRILHAS = [
 ];
 
 const HOJE = new Date(); HOJE.setHours(12, 0, 0, 0);
-/* total da Planta Web: lido do próprio site, se estiver acessível */
-async function totalPlanta() {
+/* total de aulas de cada trilha: lido do total.json do próprio site (gerado pelo dev/total.mjs de cada repositório) */
+async function totalDe(t) {
   try {
-    const r = await fetch("planta-web/total.json", { cache: "no-store" });
-    if (r.ok) return (await r.json()).aulas;
+    const r = await fetch(t.totalJson, { cache: "no-store" });
+    if (r.ok) { const n = (await r.json()).aulas; return n > 0 ? n : null; }
   } catch (_) {}
   return null;
 }
@@ -198,7 +200,8 @@ function atividade() {
 }
 
 trilhas(); atividade();
-totalPlanta().then(n => { if (n) { TRILHAS.find(t => t.id === "web").total = n; trilhas(); } });
+Promise.all(TRILHAS.filter(t => t.totalJson).map(async t => { const n = await totalDe(t); if (n && n !== t.total) { t.total = n; return true; } }))
+  .then(mudou => { if (mudou.some(Boolean)) trilhas(); });
 addEventListener("storage", () => { trilhas(); atividade(); });
 addEventListener("pageshow", e => { if (e.persisted) { trilhas(); atividade(); } });
 </script>
